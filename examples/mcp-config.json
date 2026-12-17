@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "fabulabot": {
+      "type": "streamableHttp",
+      "url": "https://mcp.fabulabot.com/api/mcp?workspace_id=<YOUR_WORKSPACE_ID>&workflow_id=<DEFAULT_WORKFLOW_ID>",
+      "headers": {
+        "Authorization": "Bearer <YOUR_SCOPED_API_KEY>"
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Secrets & Environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+credentials/
+
+# Binary docs, archives & backups (keep public repo clean Markdown/JSON)
+*.doc
+*.docx
+*.pdf
+*.zip
+*.tar.gz
+*.backup.*
+*.bak
+
+# Logs & local build artifacts
+*.log
+node_modules/
+dist/
+build/

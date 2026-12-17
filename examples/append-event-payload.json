@@ -1,0 +1,30 @@
+{
+  "event_type": "Verification.ReadonlyCheckPassed",
+  "actor_name": "Codex-Verifier",
+  "platform": "Codex-CLI",
+  "external_event_id": "evt_20261216_readonly_verify_01",
+  "expected_state_version": 42,
+  "summary": "完成目标库 17 张核心表行数与批次 SHA-256 只读核验，结果与契约完全一致。",
+  "state_ops": [
+    {
+      "op": "set",
+      "path": "phase",
+      "value": "只读核验通过 — 待人工确认切换门禁"
+    },
+    {
+      "op": "set",
+      "path": "owner",
+      "value": "IDE-Release-Agent"
+    },
+    {
+      "op": "set",
+      "path": "next_action",
+      "value": "输出核验报告并等待人工签署发布门禁，禁止自动切流"
+    }
+  ],
+  "memory": {
+    "attribute_key": "migration.batch_contract_verification",
+    "value_text": "只读事务核验确认 17 个数据批次总计 686 行记录与预设 SHA-256 清单 100% 吻合，零未授权残留对象。",
+    "evidence_excerpt": "READ ONLY verification transaction rolled back cleanly; batch_ledger committed=17, total_rows=686, hash_mismatch=0."
+  }
+}
