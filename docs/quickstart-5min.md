@@ -94,6 +94,14 @@
 
 启用 V1.8 后，`nebula_get_state` 默认返回增量。传 `since_version` 可指定历史起点，传 `include_delta=false` 可跳过查询且不移动游标。搜索中的 `delta_hint` 不移动游标。共享同一 Agent 身份的客户端也共享游标。若摘要被裁剪，请按路径读取状态或搜索相关事件。旧服务请省略新参数。
 
+### 可选体验 · V2.0 实时感知与主动通知
+
+先查看 MCP 握手返回的 `capabilities.resources.subscribe`。已支持时，把 `workspace_id` 绑定到 MCP 地址，沿用已授权的 Key 或 OAuth。用 `resources/list` 找到工作流的 `awareness` 地址，再调用 `resources/read`。读取不会推进增量游标。
+
+例如，负责发布的 Agent 可关注 `release.phase` 和 `gate_status`。在支持 Streamable HTTP 的客户端保留握手返回的会话头，连接 GET 事件流并调用 `resources/subscribe`。收到更新提示后重新读取资源。断线后重新握手、订阅并读取。订阅示例见 [MCP 工具与资源参考](../examples/mcp-tools-reference.md#awareness-resources-v20)。
+
+工作区所有者或管理员可在工作流页面打开「感知与通知」。先确认运维已绑定目标群，填写关注路径并保存，再按需要发送一条测试。测试会向实际目标群发消息，计入每群每分钟 3 条的上限。「已入队」表示后台已接收请求，可点击「刷新记录」查看投递结果。留空路径时只播报冲突和提案。机器人凭据由服务端管理，请勿粘贴到工作流或对话里。
+
 ## 第 5 步：常见问题排查
 
 - **提示 `evidence_excerpt` 校验失败？**  

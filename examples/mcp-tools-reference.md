@@ -1,4 +1,4 @@
-# Fabulabot MCP Tools Reference (V1.9)
+# Fabulabot MCP Tools Reference (V1.9 + V2.0 candidate)
 
 V1.9 adds a sixth Streamable HTTP MCP tool, `nebula_presence`, to the five V1.8 tools (compatible with MCP protocol versions `2024-11-05` through `2025-11-25`) and supports URL-bound default routing (`?workspace_id=...&workflow_id=...`).
 
@@ -78,3 +78,35 @@ With both IDs bound, a typical request uses these arguments.
 ```
 
 Inspect `active_peers_count` and `overlapping_leases`. A peer on `database` overlaps `database.migration`. An overlap is advisory and leaves the existing conflict checks in force. Coordinate, narrow the scope or work elsewhere. Send `{"action":"checkout"}` when done. Presence operations do not advance State or create events.
+
+## Awareness resources (V2.0)
+
+The six tools above keep their existing names. Check `initialize.result.capabilities.resources.subscribe` before using the new methods. Use the [Streamable HTTP transport](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports) and the same authenticated endpoint for every request. Bind `?workspace_id=<uuid>` to the URL. Adding `&workflow_id=<uuid>` restricts discovery and reads to that workflow. For a client with an unbound URL, supply `params._meta.workspace_id` on every resource call. Keys and OAuth grants need `context:read`.
+
+1. Initialize and keep the returned `Mcp-Session-Id` header. Send it with your bearer token and negotiated protocol version on subsequent requests.
+2. POST `resources/list` with empty params. Select a returned URI of the form `fabulabot://workflow/{workflow_id}/awareness`.
+3. Open GET on the same endpoint with `Accept: text/event-stream`. POST `resources/subscribe` with the URI. Optionally save your own perspective as part of the subscription.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "resources/subscribe",
+  "params": {
+    "uri": "fabulabot://workflow/00000000-0000-4000-8000-000000000001/awareness",
+    "_meta": {
+      "fabulabot/attention": {
+        "enabled": true,
+        "perspective": "Release reviewer",
+        "watch_paths": ["release.phase", "gate_status"]
+      }
+    }
+  }
+}
+```
+
+Replace the example URI with the discovered one. Send `resources/read` with `{"uri":"…"}` after subscribing and after each `notifications/resources/updated`. Parse `contents[0].text` as JSON. Its 400-byte UTF-8 budget covers a projected state, delta counts, presence and watch paths. Null supplemental fields mean unavailable. Values can be shortened or omitted. For full data use `nebula_get_state` with `view:"full"` and `include_delta:false`. Resource reads leave the cursor unchanged.
+
+The perspective is a label. The server derives identity and permissions from the credential. Bound credentials for one Agent share preferences. Watch up to eight unique dot-separated paths using ASCII letters, digits, underscores or hyphens. Changes to the workflow can still trigger refreshes outside that projection. Omit the extension to keep existing preferences. Use `enabled:false` with an empty path list to clear the projection. An authenticated GET or POST to `/api/v1/workspaces/{wid}/workflows/{wfid}/subscriptions` on Admin reads or replaces the same preferences.
+
+POST `resources/unsubscribe` with the URI to stop a live subscription. Stored preferences persist. On disconnect initialize again, resubscribe and reread. Notifications are coalesced hints with no replay. Back off on HTTP 429. Each process accepts up to 64 streams, four per credential and one per session. Each session can subscribe to eight workflows. Use a fresh session per independent client.

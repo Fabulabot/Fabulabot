@@ -2,6 +2,19 @@
 
 All notable public milestones and documentation updates for Fabulabot will be documented in this file.
 
+## [v2.0-early-access] - 2026-12-27
+
+### Added
+- **V2.0 — Shared Perception Space Phase 3 (Attention Lens, MCP Resources + SSE & DingTalk Active Notifications)**:
+  - Added `phase3_runtime.attention_subscriptions` and `phase3_runtime.notification_deliveries` overlays plus 2 new controlled RPCs (`29 → 31 RPCs`) with soft rollback preserving table data
+  - Added role-based `watch_paths` attention filtering (parent/child path matching, strict per-agent vs. admin-only channel permissions)
+  - Added standard MCP Resources (`resources/list`, `resources/read`, `resources/subscribe`, `resources/unsubscribe`) exposing `fabulabot://workflow/{workflow_id}/awareness` (~67-token compact projection within a 400-byte budget)
+  - Added Streamable HTTP `GET /api/mcp` SSE live push (`notifications/resources/updated` with 25s keepalive, per-process/credential/session connection limits, and HTTP 429 protection) across both Admin and OAuth planes
+  - Added async non-blocking DingTalk active notification worker (conflict proposals, memory conflicts, and watched-path updates) with concurrent deduplication and per-group rate limiting (3/min)
+  - Added Console **Perception & Notifications** panel (desktop & mobile verified) for managing `watch_paths`, toggles, test pushes, and delivery logs
+- **Documentation**:
+  - Updated `README.md`, `docs/quickstart-5min.md`, and `examples/mcp-tools-reference.md` to formal **V2.0**
+
 ## [v1.9-early-access] - 2026-12-27
 
 ### Added
