@@ -2,6 +2,38 @@
 
 All notable public milestones and documentation updates for Fabulabot will be documented in this file.
 
+## [v1.8-early-access] - 2026-12-27
+
+### Added
+- **V1.8 — Shared Perception Space Phase 1**:
+  - Added per-agent workflow perception cursors (`agent_cursors`) and incremental delta awareness on `nebula_get_state` (`delta`, optional `since_version` and `include_delta=false`)
+  - Automatically advances the acting agent's cursor after successful `nebula_append_event` writes to avoid self-notifying unread changes, with graceful fallback if cursor queries fail
+  - Added MCP `initialize.instructions` across both Admin and OAuth planes so connected clients receive built-in auto-read, auto-sync, and Conflict Guard guidelines without manual setup
+- **Client Auto-Sync Kit (`examples/auto-sync/`)**:
+  - Added ready-to-use client rules (`examples/auto-sync/AGENTS.md`) and optional Antigravity lifecycle fallback hooks (`examples/auto-sync/hooks.json` + `examples/auto-sync/hooks/fabula_sync_guard.py`)
+  - Updated `README.md` and `docs/quickstart-5min.md` with auto-sync setup and verification instructions
+
+## [v1.7-b-early-access] - 2026-12-26
+
+### Added
+- **V1.7-B — Write-Time Semantic Auto-Supersede**:
+  - Evaluates newly written memories at write time using `qwen3.8-flash` to detect when a differently worded new decision overrides an older active memory
+  - Automatically marks high-confidence superseded memories as `superseded` (preserving full history and one-click restore); routes uncertain conflicts to the **Memory Conflict Proposal Box** for human review
+- **V1.7-A — Recency Half-Life Decay & Async Embeddings**:
+  - Applies recency half-life decay re-ranking across web Console, CLI, IDE (MCP), and DingTalk retrieval so newer confirmed decisions rank above stale records
+  - Moves embedding generation to background async processing so writes are never blocked by embedding latency
+- **V1.6 — DingTalk Bot Integration**:
+  - Enables non-technical teammates to `@` the DingTalk bot directly in group chats to query active project memories with cited references (honestly returning `insufficient_evidence` when evidence is lacking)
+- **V1.5 — Multi-User Isolation & Invite-Code Onboarding**:
+  - Adds independent multi-user accounts with database-enforced workspace isolation (verified via internal isolation tests T1–T8; not a third-party certification)
+  - Adds one-time invite-code self-registration for Early Access users
+- **V1.4 — Hybrid Retrieval & Deterministic Auto-Supersede**:
+  - Adds `pgvector` semantic + keyword RRF hybrid retrieval (DashScope embedding with automatic keyword fallback on error or missing key)
+  - Adds deterministic auto-supersede on matching `(subject_key, attribute_key)` inside the workflow lock transaction
+- **Documentation**:
+  - Added 5-minute onboarding guide (`docs/quickstart-5min.md`)
+  - Aligned `README.md` with V1.7-B capabilities and the 3-month free Early Access / Team & DingTalk co-creation pilot
+
 ## [v1.3.1-early-access] - 2026-12-20
 
 ### Added

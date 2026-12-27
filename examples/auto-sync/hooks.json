@@ -1,0 +1,31 @@
+{
+  "fabula-auto-sync-guard": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/fabula_sync_guard.py",
+        "timeout": 5
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|run_command|.*nebula_append_event.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/fabula_sync_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/fabula_sync_guard.py",
+        "timeout": 5
+      }
+    ]
+  }
+}
