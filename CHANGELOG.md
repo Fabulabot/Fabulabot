@@ -2,6 +2,18 @@
 
 All notable public milestones and documentation updates for Fabulabot will be documented in this file.
 
+## [v1.9-early-access] - 2026-12-27
+
+### Added
+- **V1.9 — Shared Perception Space Phase 2 (Presence & Soft Leases)**:
+  - Added non-destructive `phase3_runtime.agent_presence` overlay with TTL auto-expiry (`30..1800s`, default `300s`) and zero `state_version` / event pollution
+  - Added 6th MCP tool `nebula_presence` (`checkin` / `checkout`, `observing` / `working` / `waiting_human`, dotted `focus_paths` advisory soft leases with parent/child `overlapping_leases` warnings, and strict least-privilege scope enforcement)
+  - Enhanced `nebula_get_state` with compact `presence` roster by default (`include_presence`, capped at 5 peers / ≤120 estimated tokens, graceful fallback)
+  - Added `GET /api(/v1)/workspaces/:wid/workflows/:wfid/presence` and a live **Active Agent Presence Bar** in Console (desktop & mobile verified, XSS-safe, pauses polling when tab is hidden)
+- **Documentation**:
+  - Updated `examples/mcp-tools-reference.md` with `nebula_presence` and `include_presence`
+  - Updated `examples/auto-sync/AGENTS.md` with soft-lease check-in, renewal, overlap coordination, and check-out rules
+
 ## [v1.8-early-access] - 2026-12-27
 
 ### Added

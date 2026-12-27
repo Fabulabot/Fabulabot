@@ -7,7 +7,7 @@
 
 > 让不同的 AI 拥有不同的智能，却能够共享同一个可信的认知世界。
 
-[![Status](https://img.shields.io/badge/Stage-Early%20Access%20(V1.8)-blue)](#当前阶段与免费早期体验)
+[![Status](https://img.shields.io/badge/Stage-Early%20Access%20(V1.9)-blue)](#当前阶段与免费早期体验)
 [![Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-green)](#快速接入)
 [![Auth](https://img.shields.io/badge/Auth-OAuth%202.1%20%7C%20Scoped%20API%20Key-orange)](#安全架构)
 
@@ -30,22 +30,23 @@
 - **混合检索与时间衰减（V1.4 + V1.7-A）**：基于 `pgvector` 的语义 + 关键词 RRF 融合重排，叠加时间半衰期加权（近期记忆优先），写入时后台异步向量化且外部接口异常时自动无缝降级为纯关键词检索。
 - **双层自动替代（V1.4 + V1.7-B）**：同 `subject_key + attribute_key` 写入新结论时确定性自动淘汰旧记忆；即使换了说法，写时也会调用轻量模型 `qwen3.8-flash` 识别是否推翻旧结论——高置信自动替代、拿不准进「记忆冲突提案箱」等人拍板，历史始终保留可一键恢复。
 - **多用户隔离与钉钉接入（V1.5 + V1.6）**：支持多用户独立账号与一次性邀请码自助开通（数据库层 Workspace 隔离，已通过 T1–T8 内部越权隔离测试），并支持在**钉钉**里直接 `@` 机器人提问项目记忆、标注引用出处（证据不足诚实拒答）。
-- **共享感知空间 Phase 1（V1.8）**：支持按 Agent 独立维护工作流感知游标与增量变化提示（`nebula_get_state` 默认返回 `delta`，支持 `since_version` / `include_delta`），MCP 初始化下发主动同步契约，并提供开箱即用的客户端自动同步规则与钩子模板。
+- **共享感知空间（V1.8–V1.9）**：支持按 Agent 独立维护工作流感知游标与增量变化提示（`delta` / `since_version`）、在场感与带 TTL 自动过期的路径软租约（`nebula_presence` + 父子路径重叠提醒 + Console 顶部在线 Agent 态势栏），MCP 初始化自动下发同步契约，并提供开箱即用的客户端自动同步规则与钩子模板。
 - **Token 压缩与标准协议**：原生支持远程 **Streamable HTTP MCP**（默认 `summary` 视图最高节省 **98%+** 上下文 Token）、**OAuth 2.1（DCR + PKCE S256）**、Agent 独立身份绑定与 PostgreSQL 18 内核级多租户隔离。
 
 ---
 
-## 五大正交 MCP 工具
+## 六大正交 MCP 工具
 
-Fabulabot 将上下文交互收敛为 5 个职责清晰的标准 MCP 工具，并支持 URL 预绑定默认工作流（零参数路由）：
+Fabulabot 将上下文交互收敛为 6 个职责清晰的标准 MCP 工具，并支持 URL 预绑定默认工作流（零参数路由）：
 
 | 工具名称 | 类型 | 作用域 | 核心用途 |
 | :--- | :--- | :--- | :--- |
 | `nebula_list_workflows` | 只读 | Workspace | 列出当前空间内可访问工作流摘要与最新 `state_version` |
 | `nebula_search_workspace` | 只读 | Workspace | 跨工作流紧凑搜索（默认仅召回 `active` 记忆，支持 `include_inactive`） |
-| `nebula_get_state` | 只读 | Workflow | 读取目标工作流结构化状态（默认 `view=summary` 省 Token，支持 `keys`/`paths`/`full`） |
+| `nebula_get_state` | 只读 | Workflow | 读取目标工作流结构化状态（默认 `view=summary` 省 Token，附带 `delta` 与 `presence` 态势） |
 | `nebula_search_context` | 只读 | Workflow | 联合检索 State、带证据 Memories 与 Events，返回审计 `query_log_id` |
 | `nebula_append_event` | 写入 | Workflow | 原子追加事件、真假撞车判定（无感合入 / 提案箱 + Diff）、强制逐字证据校验 |
+| `nebula_presence` | 协作 | Workflow | 声明在场状态（`working`/`observing`/`waiting_human`）、路径软租约与重叠提醒，TTL 到期自动释放 |
 
 详细参数与返回说明见 [examples/mcp-tools-reference.md](examples/mcp-tools-reference.md)。
 
@@ -118,7 +119,7 @@ Fabulabot 坚持**确定性规则优先，不把权限与一致性外包给大�
 
 ## 当前阶段与免费早期体验
 
-Fabulabot 目前处于 **Early Access (V1.8)** 阶段。**前 3 个月全面向真实场景用户免费开放，优先打磨产品与收集反馈：**
+Fabulabot 目前处于 **Early Access (V1.9)** 阶段。**前 3 个月全面向真实场景用户免费开放，优先打磨产品与收集反馈：**
 
 - **个人种子体验版（¥0 免费）**：凭一次性邀请码自助开通账号，连接 ChatGPT / Codex / IDE 等多端 AI 工具，体验冲突防线、混合检索与写时语义自动替代。
 - **团队 & 钉钉共创试点（前 3 个月免费 · 限 10 支团队）**：多用户独立账号与隔离空间、钉钉机器人问答接入（非技术同事直接查决策出处）、1v1 接入陪跑与专属反馈通道。
